@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Waffle House Scheduling System - Serenity Collins</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1a1a1a 0%, #000000 100%);
+            color: white;
+            padding: 20px;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .controls {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        button {
+            background: #f7b500;
+            color: black;
+            border: none;
+            padding: 12px 24px;
+            font-size: 16px;
+            font-weight: 700;
+            cursor: pointer;
+            border-radius: 8px;
+            transition: all 0.3s;
+        }
+
+        button:hover:not(:disabled) {
+            background: #ffcd3c;
+            transform: translateY(-2px);
+        }
+
+        button:disabled {
+            opacity: 0.3;
+            cursor: not-allowed;
+        }
+
+        .slide-info {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .slide-counter {
+            background: #2d2d2d;
+            padding: 12px 24px;
+            border-radius: 8px;
+            font-size: 18px;
+            font-weight: 700;
+        }
+
+        .auto-narrate {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background: #2d2d2d;
+            padding: 12px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+
+        .auto-narrate:hover {
+            background: #3d3d3d;
+        }
+
+        .auto-narrate input {
+            width: 20px;
+            height: 20px;
+            cursor: pointer;
+        }
+
+        .slide {
+            background: linear-gradient(135deg, #2d2d2d 0%, #1a1a1a 100%);
+            border-radius: 16px;
+            padding: 60px;
+            min-height: 500px;
+            border: 2px solid rgba(247, 181, 0, 0.3);
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.7);
+            margin-bottom: 30px;
+        }
+
+        .slide h1 {
+            color: #f7b500;
+            font-size: 3em;
+            margin-bottom: 20px;
+            line-height: 1.2;
+        }
+
+        .slide h2 {
+            color: #f7b500;
+            font-size: 2.5em;
+            margin-bottom: 30px;
+            padding-bottom: 15px;
+            border-bottom: 4px solid #f7b500;
+        }
+
+        .slide-subtitle {
+            font-size: 1.5em;
+            color: #ccc;
+            margin-bottom: 10px;
+        }
+
+        .slide-meta {
+            font-size: 1.2em;
+            color: #999;
+            margin-top: 30px;
+        }
+
+        .waffle-icon {
+            font-size: 8em;
+            text-align: center;
+            margin: 30px 0;
+        }
+
+        .bullet-list {
+            list-style: none;
+            margin-top: 30px;
+        }
+
+        .bullet-list li {
+            font-size: 1.5em;
+            margin-bottom: 25px;
+            display: flex;
+            align-items: flex-start;
+            gap: 20px;
+        }
+
+        .bullet-list li::before {
+            content: "▸";
+            color: #f7b500;
+            font-size: 1.3em;
+            flex-shrink: 0;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+            margin-top: 30px;
+        }
+
+        .grid-item {
+            background: rgba(255, 255, 255, 0.05);
+            padding: 30px;
+            border-radius: 12px;
+            border: 1px solid rgba(247, 181, 0, 0.3);
+        }
+
+        .grid-item-number {
+            font-size: 3em;
+            color: #f7b500;
+            font-weight: 700;
+            margin-bottom: 15px;
+        }
+
+        .grid-item h3 {
+            color: #ffcd3c;
+            font-size: 1.3em;
+            margin-bottom: 10px;
+        }
+
+        .grid-item p {
+            color: #ccc;
+            font-size: 1.1em;
+        }
+
+        .references {
+            list-style: none;
+            margin-top: 30px;
+        }
+
+        .references li {
+            font-size: 1.3em;
+            color: #ccc;
+            padding: 15px;
+            border-left: 4px solid #f7b500;
+            margin-bottom: 15px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 0 8px 8px 0;
+        }
+
+        .speaker-notes {
+            background: rgba(45, 45, 45, 0.8);
+            padding: 25px;
+            border-radius: 12px;
+            border-left: 4px solid #f7b500;
+        }
+
+        .speaker-notes h3 {
+            color: #f7b500;
+            margin-bottom: 15px;
+            font-size: 1.3em;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .speaker-notes p {
+            color: #ddd;
+            font-size: 1.1em;
+            line-height: 1.8;
+        }
+
+        .speaker-icon {
+            font-size: 1.2em;
+        }
+
+        .center-content {
+            text-align: center;
+        }
+
+        @media (max-width: 768px) {
+            .grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .slide {
+                padding: 30px;
+            }
+            
+            .controls {
+                justify-content: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="controls">
+            <button id="prevBtn" onclick="prevSlide()">← Previous</button>
+            
+            <div class="slide-info">
+                <div class="slide-counter">
+                    <span id="currentSlide">1</span> / <span id="totalSlides">12</span>
+                </div>
+                
+                <label class="auto-narrate">
+                    <span class="speaker-icon">🔊</span>
+                    <input type="checkbox" id="autoNarrate" checked onchange="toggleAutoNarrate()">
+                    <span>Auto-Narrate</span>
+                </label>
+            </div>
+            
+            <button id="nextBtn" onclick="nextSlide()">Next →</button>
+        </div>
+
+        <div id="slideContent" class="slide"></div>
+
+        <div class="speaker-notes">
+            <h3><span class="speaker-icon">🎤</span> Speaker Notes</h3>
+            <p id="speakerNotes"></p>
+        </div>
+    </div>
+
+    <script>
+        let currentSlide = 0;
+        let autoNarrate = true;
+
+        const slides = [
+            {
+                content: `
+                    <div class="center-content">
+                        <div class="waffle-icon">🧇</div>
+                        <h1>Implementing an Online Employee Scheduling System at Waffle House</h1>
+                        <p class="slide-subtitle">One-Year Status Update</p>
+                        <p class="slide-meta">Serenity Collins<br>University of Maryland, Finance & Business Administration<br>September 23, 2025</p>
+                    </div>
+                `,
+                notes: "Hello, my name is Serenity Collins, and I am presenting a one-year status update on the implementation of an online employee scheduling system at Waffle House in Apex, NC. This project aims to streamline scheduling, improve employee satisfaction, and support consistent staffing."
+            },
+            {
+                content: `
+                    <h2>Executive Summary</h2>
+                    <ul class="bullet-list">
+                        <li>Manual scheduling caused miscommunication, understaffing, and stress</li>
+                        <li>Online scheduling system implemented to improve efficiency and morale</li>
+                        <li>Report reviews progress, analysis, and recommendations</li>
+                    </ul>
+                `,
+                notes: "Waffle House historically relied on paper schedules and phone communication. This led to frequent miscommunication, understaffing, and employee dissatisfaction. To address these challenges, an online scheduling system was implemented. This report provides a detailed review of the project's first year, including outcomes and recommendations."
+            },
+            {
+                content: `
+                    <h2>Project Background</h2>
+                    <ul class="bullet-list">
+                        <li>Manual scheduling prone to errors</li>
+                        <li>Shift conflicts and inefficiency</li>
+                        <li>Negative impact on service quality and employee satisfaction</li>
+                    </ul>
+                `,
+                notes: "The previous manual scheduling system often caused errors and inefficiencies, leading to shift conflicts and disruptions in service. Employee satisfaction was affected due to lack of transparency and control over schedules, creating a need for a more reliable system."
+            },
+            {
+                content: `
+                    <h2>Project Objectives</h2>
+                    <div class="grid">
+                        <div class="grid-item">
+                            <div class="grid-item-number">1</div>
+                            <h3>Operational Efficiency</h3>
+                            <p>Streamline scheduling processes</p>
+                        </div>
+                        <div class="grid-item">
+                            <div class="grid-item-number">2</div>
+                            <h3>Communication</h3>
+                            <p>Improve transparency and real-time sharing</p>
+                        </div>
+                        <div class="grid-item">
+                            <div class="grid-item-number">3</div>
+                            <h3>Employee Satisfaction</h3>
+                            <p>Increase satisfaction and retention</p>
+                        </div>
+                        <div class="grid-item">
+                            <div class="grid-item-number">4</div>
+                            <h3>Compliance</h3>
+                            <p>Ensure labor regulation adherence</p>
+                        </div>
+                    </div>
+                `,
+                notes: "The main objectives were to simplify scheduling, improve staff communication, enhance employee satisfaction, and ensure compliance with labor laws. Achieving these objectives was expected to improve overall operational efficiency."
+            },
+            {
+                content: `
+                    <h2>Platform Selection</h2>
+                    <ul class="bullet-list">
+                        <li>Reviewed When I Work, 7shifts, Deputy</li>
+                        <li>Criteria: cost, mobile accessibility, compliance, ease of use</li>
+                        <li>Employee input incorporated</li>
+                    </ul>
+                `,
+                notes: "We evaluated multiple scheduling platforms, focusing on cost, mobile access, compliance tools, and ease of use. Employee feedback was also collected to ensure the chosen system would be user-friendly and effective for all staff."
+            },
+            {
+                content: `
+                    <h2>Implementation Process</h2>
+                    <ul class="bullet-list">
+                        <li>Onboarding: in-person demos and tutorials</li>
+                        <li>Shared tablet installed for employees without smartphones</li>
+                        <li>Two-week pilot phase with feedback collection</li>
+                    </ul>
+                `,
+                notes: "The system was rolled out through demonstrations and tutorials. A shared tablet was provided for employees without smartphones. A two-week pilot ran alongside the manual system, and adjustments were made based on feedback before fully switching to digital scheduling."
+            },
+            {
+                content: `
+                    <h2>Year-One Outcomes</h2>
+                    <ul class="bullet-list">
+                        <li>Reduced administrative time and errors</li>
+                        <li>Improved shift transparency and staff satisfaction</li>
+                        <li>More consistent staffing supports service quality</li>
+                    </ul>
+                `,
+                notes: "The first year saw measurable improvements. Administrative work decreased, scheduling errors were reduced, and employees reported greater satisfaction. Consistent staffing contributed to higher service quality, confirming the benefits outlined in research studies."
+            },
+            {
+                content: `
+                    <h2>Challenges</h2>
+                    <ul class="bullet-list">
+                        <li>Some resistance to technology adoption</li>
+                        <li>Digital literacy gaps for a few employees</li>
+                        <li>Need for ongoing training and support</li>
+                    </ul>
+                `,
+                notes: "Challenges included resistance from staff unfamiliar with technology and minor digital literacy gaps. These issues highlight the need for ongoing training and support to ensure all employees can fully utilize the system."
+            },
+            {
+                content: `
+                    <h2>Recommendations</h2>
+                    <ul class="bullet-list">
+                        <li>Conduct quarterly refresher training</li>
+                        <li>Explore payroll integration</li>
+                        <li>Utilize compliance features for labor law adherence</li>
+                        <li>Continue participatory scheduling for engagement</li>
+                    </ul>
+                `,
+                notes: "To maintain and expand benefits, I recommend quarterly training, integrating the system with payroll, using compliance features to ensure labor law adherence, and continuing participatory scheduling to keep employees engaged and satisfied."
+            },
+            {
+                content: `
+                    <h2>Industry Context</h2>
+                    <ul class="bullet-list">
+                        <li>Other restaurant chains also report improved efficiency with digital scheduling</li>
+                        <li>Waffle House adaptation focuses on internal process improvement, not imitation</li>
+                    </ul>
+                `,
+                notes: "While other restaurants have successfully implemented digital scheduling, Waffle House's approach prioritizes internal efficiency and employee satisfaction rather than simply copying competitors. Comparative research supports our strategies but is not the focus."
+            },
+            {
+                content: `
+                    <h2>Next Steps</h2>
+                    <ul class="bullet-list">
+                        <li>Monitor employee satisfaction and labor efficiency</li>
+                        <li>Adjust processes based on feedback</li>
+                        <li>Evaluate ROI from reduced turnover and improved service</li>
+                    </ul>
+                `,
+                notes: "Moving forward, the project team will monitor outcomes, adjust procedures as needed, and evaluate the return on investment through reduced turnover and improved service quality. Continuous improvement is key to sustaining success."
+            },
+            {
+                content: `
+                    <h2>References</h2>
+                    <ul class="references">
+                        <li>Alhassan & Atingabono, 2024</li>
+                        <li>Easton & Goodale, 2015</li>
+                        <li>Letvak et al., 2021</li>
+                        <li>Park & Kim, 2020</li>
+                        <li>Rocha et al., 2012</li>
+                        <li>Smith & Johnson, 2023</li>
+                        <li>Williams, 2022</li>
+                    </ul>
+                `,
+                notes: "These references supported the research and analysis for this project. They include studies on hospitality management, employee scheduling software, participatory scheduling, and labor compliance best practices."
+            }
+        ];
+
+        function showSlide(index) {
+            currentSlide = index;
+            document.getElementById('slideContent').innerHTML = slides[index].content;
+            document.getElementById('speakerNotes').textContent = slides[index].notes;
+            document.getElementById('currentSlide').textContent = index + 1;
+            
+            document.getElementById('prevBtn').disabled = index === 0;
+            document.getElementById('nextBtn').disabled = index === slides.length - 1;
+
+            if (autoNarrate && 'speechSynthesis' in window) {
+                window.speechSynthesis.cancel();
+                setTimeout(() => {
+                    const utterance = new SpeechSynthesisUtterance(slides[index].notes);
+                    utterance.rate = 0.9;
+                    utterance.pitch = 1;
+                    window.speechSynthesis.speak(utterance);
+                }, 500);
+            }
+        }
+
+        function nextSlide() {
+            if (currentSlide < slides.length - 1) {
+                showSlide(currentSlide + 1);
+            }
+        }
+
+        function prevSlide() {
+            if (currentSlide > 0) {
+                showSlide(currentSlide - 1);
+            }
+        }
+
+        function toggleAutoNarrate() {
+            autoNarrate = document.getElementById('autoNarrate').checked;
+        }
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowRight') nextSlide();
+            if (e.key === 'ArrowLeft') prevSlide();
+        });
+
+        document.getElementById('totalSlides').textContent = slides.length;
+        showSlide(0);
+    </script>
+</body>
+</html>
